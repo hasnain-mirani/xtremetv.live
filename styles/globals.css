@@ -1,0 +1,171 @@
+/* styles/globals.css (Tailwind v4 baseline) */
+@import "tailwindcss";
+
+/* (keeps older tools happy; safe on v4) */
+@config "../tailwind.config.ts";
+@plugin "tailwindcss-animate";
+
+/* ---- Theme tokens (you can tweak) ---- */
+/* ---------- COLOR SYSTEM (Dark-first video app) ---------- */
+/* keep your imports above this file (as you already have) */
+
+:root {
+  /* Light theme (fallback) */
+  --background: hsl(222 20% 98%);
+  --foreground: hsl(222 15% 10%);
+  --muted:      hsl(222 20% 94%);
+  --muted-foreground: hsl(222 10% 40%);
+  --primary:    hsl(258 90% 62%);  /* violet */
+  --primary-foreground: hsl(0 0% 100%);
+  --radius: .75rem;
+
+  /* cinematic extras */
+  --bg-1: 220 24% 6%;
+  --bg-2: 220 32% 10%;
+  --bg-3: 256 35% 12%;
+  --text-dim: 220 12% 78%;
+  --border: 220 16% 18%;
+  --cyan: 188 94% 42%;
+  --pink: 326 86% 67%;
+}
+
+html.dark {
+  /* Dark theme (default look) */
+  --background: hsl(var(--bg-1));
+  --foreground: hsl(0 0% 98%);
+  --muted:      hsl(var(--bg-2));
+  --muted-foreground: hsl(var(--text-dim));
+  --primary:    hsl(258 90% 62%);
+  --primary-foreground: hsl(0 0% 100%);
+}
+
+/* map tokens to tailwind v4 theme vars */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --radius: var(--radius);
+}
+
+/* ---------- BASE BACKGROUND + TYPO ---------- */
+html, body, #__next { height: 100%; }
+body{
+  background:
+    radial-gradient(1200px 800px at 8% -10%, hsl(258 90% 62% / .12), transparent 60%),
+    radial-gradient(1000px 700px at 92% 0%, hsl(var(--cyan) / .12), transparent 60%),
+    radial-gradient(1400px 900px at 50% 100%, hsl(var(--pink) / .10), transparent 60%),
+    var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* helpful text tints */
+.text-dim { color: hsl(var(--text-dim)); }
+a { color: var(--primary); text-decoration: none; }
+a:hover { filter: brightness(1.1); }
+
+/* ---------- GLASS + CTA (no @apply) ---------- */
+.glass{
+  border-radius: calc(var(--radius) + .25rem);
+  border: 1px solid hsl(var(--border) / .8);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 12px 40px rgba(0,0,0,.35);
+  backdrop-filter: blur(8px);
+}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+  padding:.8rem 1.35rem; border-radius:999px; font-weight:700; font-size:.95rem;
+  border:1px solid hsl(var(--border));
+  background: var(--muted); color: var(--foreground);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), filter .25s, box-shadow .25s;
+}
+.btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+.btn-primary{
+  color: var(--primary-foreground);
+  background:
+    radial-gradient(120% 120% at -10% 10%, rgba(255,255,255,.18), transparent 40%),
+    linear-gradient(180deg, var(--primary) 0%, color-mix(in oklab, var(--primary) 70%, black) 100%);
+  box-shadow: 0 14px 38px rgba(124,58,237,.35);
+}
+
+/* ---------- HERO / SECTION HELPERS ---------- */
+.container { width: min(1200px, 92%); margin-inline: auto; }
+.section { padding: 84px 0; }
+.hero { padding: 120px 0 80px; position: relative; isolation: isolate; }
+.hero h1{
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+  line-height: 1.05; font-weight: 800; letter-spacing: -.02em;
+}
+.hero .lead { margin-top: 14px; max-width: 60ch; color: hsl(var(--text-dim)); }
+.hero-grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 42px; }
+@media (max-width: 1024px){ .hero-grid{ grid-template-columns: 1fr; } }
+
+/* ---------- PAGE TURN / WIPE TRANSITION ---------- */
+/* Hook: <RouteWipe active={routeLoading}/> renders <div class="route-wipe"> */
+.route-wipe{
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  transform-origin: left center; opacity: 0; visibility: hidden;
+  background:
+    radial-gradient(1200px 500px at 20% -10%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(135deg, hsl(var(--bg-1)) 0%, hsl(var(--bg-2)) 38%, hsl(var(--bg-3)) 68%, hsl(var(--cyan) / .40) 100%);
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); /* fully hidden */
+}
+
+/* allow both API: add class "active" OR data-active="true" */
+.route-wipe.active,
+.route-wipe[data-active="true"]{ opacity:1; visibility:visible; animation: wipe-in .55s cubic-bezier(.22,1,.36,1) forwards; }
+.route-wipe--out{ animation: wipe-out .55s cubic-bezier(.22,1,.36,1) forwards; }
+
+/* glossy shine */
+.route-wipe::after{
+  content:""; position:absolute; inset:0; mix-blend-mode: screen; pointer-events:none;
+  background:
+    radial-gradient(800px 300px at 80% 110%, rgba(255,255,255,.18), transparent 60%),
+    linear-gradient( to right, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 22%, transparent 55% );
+  opacity: .75; transform: translateX(-12%);
+}
+
+/* keyframes: left→right reveal (enter) and right→left hide (exit) */
+@keyframes wipe-in{
+  0%   { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  60%  { clip-path: polygon(0 0, 70% 0, 70% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes wipe-out{
+  0%   { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  40%  { clip-path: polygon(30% 0, 100% 0, 100% 100%, 30% 100%); }
+  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+}
+
+/* optional subtle page-curl while wiping */
+.route-wipe.active, .route-wipe--out{
+  perspective: 1200px;
+}
+.route-wipe > .page {
+  position:absolute; inset:0; background:inherit;
+  transform-origin: left center;
+  box-shadow: 0 0 0 1px hsl(var(--border)/.9) inset, 0 30px 120px rgba(0,0,0,.55);
+  border-radius: 6px;
+  animation: curl .55s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes curl {
+  0%   { transform: rotateY(-25deg) translateZ(0); }
+  100% { transform: rotateY(0deg)  translateZ(0); }
+}
+
+/* reduced motion friendliness */
+@media (prefers-reduced-motion: reduce){
+  .route-wipe,
+  .route-wipe::after,
+  .route-wipe > .page { animation: none !important; transform: none !important; clip-path: none !important; opacity: 0 !important; visibility: hidden !important; }
+}
+
+/* ---------- RAW ELEMENT POLISH (removes harsh borders) ---------- */
+hr{height:1px;border:0;background:linear-gradient(90deg,transparent,hsl(var(--border)),transparent);opacity:.35;margin:16px 0}
+fieldset, table, td, th{border:0}
+img{max-width:100%;height:auto;display:block;border-radius:12px}
